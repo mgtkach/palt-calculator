@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "source": "MCC PALT worksheets, start date 8 Apr 2026",
+  "revised": "2026-07-08",
+  "_groups": "Group labels drive the selector only. Adjust to match MCC PG terminology.",
+  "_stepFields": {
+    "n": "Step number as printed on the worksheet. Used to match entries when switching method.",
+    "label": "Milestone name.",
+    "ideal": "Ideal duration, counted from the preceding step's date.",
+    "unit": "Optional. 'business' (default) or 'calendar'.",
+    "note": "Optional. Shown on hover and in the printed sheet."
+  },
+
+  "defaults": {
+    "startDate": "2026-04-08",
+    "weekend": "sat-sun",
+    "palt": "qcbs-fbs-lcs"
+  },
+
+  "palts": [
+    {
+      "id": "qcbs-fbs-lcs",
+      "name": "QCBS | FBS | LCS",
+      "group": "Consulting services",
+      "proposals": 3,
+      "steps": [
+        { "n": "0",  "label": "Reception of approved procurement package from AE", "ideal": 0 },
+        { "n": "1a", "label": "Preparation of BD", "ideal": 4 },
+        { "n": "1b", "label": "Preparation, transmittal (by PA) and approval of SPN (by AE)", "ideal": 2 },
+        { "n": "2",  "label": "Launch date / first date of advertisement of BD", "ideal": 1 },
+        { "n": "3",  "label": "Offer submission deadline", "ideal": 30 },
+        { "n": "4",  "label": "Evaluation of technical offers (ends)", "ideal": 10 },
+        { "n": "5",  "label": "TER finalized and transmitted to AE / MCC", "ideal": 3 },
+        { "n": "6",  "label": "TER approved by AE / MCC", "ideal": 5 },
+        { "n": "7",  "label": "NOTER + allowed time for bid challenge", "ideal": 6 },
+        { "n": "8",  "label": "Opening of financial offers", "ideal": 1 },
+        { "n": "9",  "label": "Evaluation of financial offers (ends)", "ideal": 2 },
+        { "n": "10", "label": "CRER finalized and submitted", "ideal": 3 },
+        { "n": "11", "label": "CRER approved by AE", "ideal": 5 },
+        { "n": "12", "label": "NOITA / NOCER / negotiations", "ideal": 11 },
+        { "n": "13", "label": "Contract signed", "ideal": 3 }
+      ]
+    },
+    {
+      "id": "qpbs",
+      "name": "QPBS",
+      "group": "Consulting services",
+      "proposals": 3,
+      "steps": [
+        { "n": "0",  "label": "Reception of approved procurement package from AE", "ideal": 0 },
+        { "n": "1a", "label": "Preparation of BD", "ideal": 4 },
+        { "n": "1b", "label": "Preparation, transmittal (by PA) and approval of SPN (by AE)", "ideal": 2 },
+        { "n": "2",  "label": "Launch date / first date of advertisement of BD", "ideal": 1 },
+        { "n": "3",  "label": "Offer submission deadline", "ideal": 30 },
+        { "n": "4",  "label": "Evaluation of technical offers (ends)", "ideal": 10 },
+        { "n": "5",  "label": "TER finalized and transmitted to AE / MCC", "ideal": 3 },
+        { "n": "6",  "label": "TER approved by AE / MCC", "ideal": 5 },
+        { "n": "7",  "label": "NOTER + allowed time for bid challenge", "ideal": 6 },
+        { "n": "8",  "label": "Opening of financial offers", "ideal": 1 },
+        { "n": "9",  "label": "Evaluation of financial offers (ends)", "ideal": 2 },
+        { "n": "10", "label": "CRER finalized and submitted", "ideal": 3 },
+        { "n": "11", "label": "CRER approved by AE", "ideal": 5 },
+        { "n": "12", "label": "NOITA / NOCER / negotiations / contract finalization discussions", "ideal": 17,
+                     "note": "Includes submission of the Performance Security if required." },
+        { "n": "13", "label": "Contract signed", "ideal": 2 }
+      ]
+    },
+    {
+      "id": "qbs-cqs-ics",
+      "name": "QBS | CQS | ICS",
+      "group": "Consulting services",
+      "proposals": 3,
+      "steps": [
+        { "n": "0",  "label": "Reception of approved procurement package from AE", "ideal": 0 },
+        { "n": "1a", "label": "Preparation of BD", "ideal": 4 },
+        { "n": "1b", "label": "Preparation, transmittal (by PA) and approval of SPN (by AE)", "ideal": 2 },
+        { "n": "2",  "label": "Launch date / first date of advertisement of BD", "ideal": 1 },
+        { "n": "3",  "label": "Offer submission deadline", "ideal": 30 },
+        { "n": "4",  "label": "Evaluation of technical offers (ends)", "ideal": 10 },
+        { "n": "5",  "label": "TER finalized and transmitted to AE / MCC", "ideal": 3 },
+        { "n": "6",  "label": "TER approved by AE / MCC", "ideal": 5 },
+        { "n": "7",  "label": "NOTER + allowed time for bid challenge", "ideal": 6 },
+        { "n": "8",  "label": "Opening of financial offers", "ideal": 1 },
+        { "n": "9",  "label": "NOITA / NOCER / negotiations", "ideal": 11 },
+        { "n": "10", "label": "Contract signed", "ideal": 3 }
+      ]
+    },
+    {
+      "id": "competitive-limited-bidding",
+      "name": "Competitive bidding / limited bidding",
+      "group": "Goods, works and non-consulting services",
+      "proposals": 3,
+      "steps": [
+        { "n": "0",  "label": "Reception of procurement package from AE", "ideal": 0 },
+        { "n": "1a", "label": "Preparation of BD", "ideal": 4 },
+        { "n": "1b", "label": "Preparation, transmittal (by PA) and approval of SPN (by AE)", "ideal": 2 },
+        { "n": "2",  "label": "Launch date / first date of advertisement of BD", "ideal": 1 },
+        { "n": "3",  "label": "Offer submission deadline", "ideal": 30 },
+        { "n": "4",  "label": "Evaluation of offers (ends)", "ideal": 10 },
+        { "n": "5",  "label": "Evaluation report finalized and transmitted to AE / MCC", "ideal": 3 },
+        { "n": "6",  "label": "Evaluation report approved by AE / MCC", "ideal": 5 },
+        { "n": "7",  "label": "NOTER issued", "ideal": 1 },
+        { "n": "8",  "label": "Allowed time for bid challenge", "ideal": 5 },
+        { "n": "9",  "label": "Contract finalization discussions", "ideal": 16 },
+        { "n": "10", "label": "Contract signed", "ideal": 2 }
+      ]
+    },
+    {
+      "id": "shopping",
+      "name": "Shopping",
+      "group": "Goods, works and non-consulting services",
+      "proposals": 3,
+      "steps": [
+        { "n": "0", "label": "Reception of approved procurement package from AE", "ideal": 0 },
+        { "n": "1", "label": "Preparation of BD (RFQ)", "ideal": 2 },
+        { "n": "2", "label": "Invitation of offerors", "ideal": 1 },
+        { "n": "3", "label": "Offer submission deadline", "ideal": 5 },
+        { "n": "4", "label": "Evaluation of quotations (ends)", "ideal": 4 },
+        { "n": "5", "label": "Quotation Evaluation Report (QER) submitted", "ideal": 1,
+                    "note": "Printed as 'QRR' on the source worksheet; step 6 confirms QER." },
+        { "n": "6", "label": "QER approved by AE", "ideal": 5 },
+        { "n": "7", "label": "Unsuccessful offerors notified", "ideal": 1 },
+        { "n": "8", "label": "Allowed time for bid challenge", "ideal": 5 },
+        { "n": "9", "label": "Contract signed", "ideal": 1 }
+      ]
+    },
+    {
+      "id": "direct-contracting",
+      "name": "Direct contracting",
+      "group": "Non-competitive",
+      "proposals": 1,
+      "steps": [
+        { "n": "0",  "label": "Reception of procurement package from AE", "ideal": 0 },
+        { "n": "1a", "label": "Preparation of BD", "ideal": 2 },
+        { "n": "1b", "label": "Preparation, transmittal (by PA) and approval of SPN (by AE)", "ideal": 5 },
+        { "n": "2",  "label": "Launch date / first date of advertisement of BD", "ideal": 1 },
+        { "n": "3",  "label": "Offer submission deadline", "ideal": 10 },
+        { "n": "4",  "label": "Evaluation of offers (ends)", "ideal": 2 },
+        { "n": "5",  "label": "Evaluation report finalized and transmitted to AE / MCC", "ideal": 1 },
+        { "n": "6",  "label": "Evaluation report approved by AE / MCC", "ideal": 5 },
+        { "n": "7",  "label": "Allowed time for bid challenge", "ideal": 0,
+                     "note": "Ideal is 0 days on the source worksheet." },
+        { "n": "8",  "label": "Contract finalization discussions", "ideal": 2 },
+        { "n": "9",  "label": "Contract signed", "ideal": 2 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procurement Lead Time Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14202b; --ink-70:#4c5966; --ink-45:#8a949d;
+    --paper:#f1f3ee; --card:#ffffff;
+    --rule:#d6dad1; --rule-soft:#e6e9e2;
+    --ochre:#c69a13; --ochre-deep:#8f6d05; --ochre-wash:#fbf4dc;
+    --teal:#0e6e63; --red:#a3271f;
+    --cols: 40px 54px minmax(180px,1fr) 116px 172px 100px;
+    --display:'Archivo',system-ui,sans-serif;
+    --body:'Public Sans',system-ui,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1010px;margin:0 auto;padding:40px 24px 72px}
+
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-45);margin:0 0 10px}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,4.4vw,44px);line-height:1.02;letter-spacing:-.02em;margin:0}
+  .subline{margin:13px 0 0;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--ink-70)}
+  .subline b{font-weight:500;color:var(--ink)}
+  .chip{display:inline-block;margin-left:10px;padding:3px 8px;border:1px solid var(--ochre);color:var(--ochre-deep);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+  .rule{height:1px;background:var(--ink);margin:26px 0 0;opacity:.85}
+
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:1px;background:var(--rule-soft);border:1px solid var(--rule);border-top:0}
+  .ctl{background:var(--card);padding:14px 16px 13px}
+  .ctl.wide{grid-column:span 2}
+  .ctl label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-45);margin-bottom:7px}
+  .ctl input,.ctl select{width:100%;border:0;border-bottom:1px solid var(--rule);background:transparent;font-family:var(--mono);font-size:15px;color:var(--ink);padding:2px 0 5px;border-radius:0}
+  .ctl select{appearance:none}
+  .ctl input:focus,.ctl select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:3px;border-color:transparent}
+
+  details.hol{border:1px solid var(--rule);border-top:0;background:var(--card)}
+  details.hol summary{cursor:pointer;list-style:none;padding:12px 16px;font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-45);display:flex;justify-content:space-between;align-items:center}
+  details.hol summary::-webkit-details-marker{display:none}
+  details.hol summary::after{content:'+';font-size:14px;color:var(--ink)}
+  details.hol[open] summary::after{content:'\2013'}
+  .hol-body{padding:0 16px 16px}
+  textarea{width:100%;min-height:78px;resize:vertical;border:1px solid var(--rule);background:#fcfdfb;font-family:var(--mono);font-size:13px;line-height:1.6;padding:10px 12px;color:var(--ink);border-radius:0}
+  .hint{font-size:12.5px;color:var(--ink-70);margin:9px 0 0}
+  .hint b{font-weight:500;font-family:var(--mono);font-size:12px}
+
+  .undo{display:none;margin-top:18px;border:1px solid var(--ochre);background:var(--ochre-wash);padding:11px 14px;align-items:center;justify-content:space-between;gap:14px;font-size:13.5px}
+  .undo.on{display:flex}
+  .undo button{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--ochre-deep);background:transparent;color:var(--ochre-deep);cursor:pointer;border-radius:0;white-space:nowrap}
+  .undo button:hover{background:var(--ochre);color:var(--ink);border-color:var(--ochre)}
+
+  .ledger{margin-top:32px;border-top:1px solid var(--ink)}
+  .head,.row{display:grid;grid-template-columns:var(--cols);align-items:center;column-gap:10px}
+  .head{padding:9px 0;border-bottom:1px solid var(--ink);font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-45)}
+  .head .r{text-align:right}
+  .row{border-bottom:1px solid var(--rule-soft);min-height:58px;position:relative;transition:background .12s ease}
+  .row:hover{background:#fafbf8}
+  .row.anchored{background:var(--ochre-wash)}
+  .row.final{border-bottom:1px solid var(--ink)}
+
+  .spine{position:relative;align-self:stretch;display:flex;align-items:center;justify-content:center}
+  .spine::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--rule);transform:translateX(-.5px)}
+  .row:first-of-type .spine::before{top:50%}
+  .row.final .spine::before{bottom:50%}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--paper);border:1px solid var(--ink-45);z-index:1}
+  .row:hover .dot{background:#fff}
+  .row.anchored .dot{width:10px;height:10px;border-radius:1px;background:var(--ochre);border-color:var(--ochre-deep)}
+  .row.final .dot{background:var(--ink);border-color:var(--ink)}
+  .row.final.anchored .dot{background:var(--ochre);border-color:var(--ochre-deep)}
+
+  .num{font-family:var(--display);font-weight:600;font-size:15px;color:var(--ink-70)}
+  .row.final .num{color:var(--ink)}
+  .name{font-size:14.5px;padding-right:12px}
+  .row.final .name{font-weight:600}
+  .name .dag{color:var(--ochre-deep);font-family:var(--mono);font-size:11px;cursor:help;margin-left:5px}
+  .warn{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin-top:3px}
+
+  .fields{display:contents}
+  .flabel{display:none}
+
+  .days{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+  .days .in{display:flex;align-items:baseline;gap:6px}
+  .days input{width:52px;text-align:right;font-family:var(--mono);font-size:15px;border:0;border-bottom:1px solid var(--rule);background:transparent;padding:2px 2px 4px;color:var(--ink);-moz-appearance:textfield;border-radius:0}
+  .days input::-webkit-outer-spin-button,.days input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .days input:disabled{border-bottom-color:transparent;color:var(--ink-45)}
+  .days.changed input{border-bottom-color:var(--ochre-deep);color:var(--ochre-deep);font-weight:500}
+  .unit{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-45)}
+  .calspan{font-family:var(--mono);font-size:10.5px;color:var(--ink-45);white-space:nowrap}
+  .ideal{font-family:var(--mono);font-size:10px;color:var(--ochre-deep)}
+
+  .date{display:flex;flex-direction:column;gap:2px}
+  .date input{font-family:var(--mono);font-size:14.5px;border:0;border-bottom:1px solid var(--rule);background:transparent;padding:2px 0 4px;color:var(--ink);width:148px;border-radius:0}
+  .row.anchored .date input{border-bottom:1.5px solid var(--ochre-deep);font-weight:500}
+  .dow{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-45)}
+  .dow em{font-style:normal;color:var(--ochre-deep)}
+  .row.anchored .dow::after{content:' \00b7 actual';color:var(--ochre-deep)}
+
+  .slip{text-align:right;font-family:var(--mono);font-size:13px;color:var(--ink-45);display:flex;justify-content:flex-end;align-items:center;gap:8px}
+  .slip .v.late{color:var(--red)}
+  .slip .v.early{color:var(--teal)}
+  .clear{border:1px solid var(--rule);background:transparent;color:var(--ink-45);cursor:pointer;width:20px;height:20px;line-height:1;font-size:12px;padding:0;border-radius:0;visibility:hidden}
+  .row.dirty .clear{visibility:visible}
+  .clear:hover{border-color:var(--ink);color:var(--ink)}
+
+  .totals{display:grid;grid-template-columns:var(--cols);column-gap:10px;padding:13px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-45)}
+  .totals .t-a{grid-column:3;text-align:right}
+  .totals .t-b{grid-column:4 / span 3;text-align:left;padding-left:2px}
+  .totals b{font-family:var(--mono);font-weight:500;color:var(--ink);letter-spacing:.02em;text-transform:none;font-size:14px}
+  .totals .sep{color:var(--rule);margin:0 8px}
+
+  .slab{margin-top:32px;background:var(--ink);color:#f4f6f2;padding:26px 28px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between}
+  .slab .lab{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8fa0ae;margin-bottom:8px}
+  .slab .big{font-family:var(--display);font-weight:700;font-size:clamp(28px,4.6vw,44px);line-height:1;letter-spacing:-.02em}
+  .slab .sub{font-family:var(--mono);font-size:12px;color:#a8b6c1;margin-top:9px;letter-spacing:.03em;line-height:1.7}
+  .badge{font-family:var(--mono);font-size:13px;padding:9px 14px;border:1px solid #33465a;letter-spacing:.03em}
+  .badge.late{border-color:#7d3b34;color:#f0a79f}
+  .badge.early{border-color:#2b6a60;color:#8fd6c9}
+  .badge.on{color:#c8d3db}
+
+  .actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  button.act{font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;padding:11px 18px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:0}
+  button.act.primary{background:var(--ink);color:var(--paper)}
+  button.act:hover{background:var(--ochre);border-color:var(--ochre);color:var(--ink)}
+
+  .notes{margin-top:44px;border-top:1px solid var(--rule);padding-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .notes h2{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-45);margin:0 0 12px;font-weight:400}
+  .notes p{margin:0 0 9px;font-size:13.5px;color:var(--ink-70)}
+  .notes .term{font-weight:600;color:var(--ink)}
+  .notes .flag{border-left:2px solid var(--ochre);padding-left:12px;margin-top:14px}
+  .conv{font-family:var(--mono);font-size:12.5px;color:var(--ink-70);margin:0 0 3px}
+  .conv b{color:var(--ink);font-weight:500}
+
+  .stepnotes{margin-top:14px;font-size:12.5px;color:var(--ink-70);display:none}
+  .stepnotes.on{display:block}
+  .stepnotes li{margin-bottom:4px}
+  @media screen{.stepnotes{display:none!important}}
+
+  @media (max-width:780px){
+    :root{--cols:32px 46px 1fr}
+    .wrap{padding:28px 16px 56px}
+    .head{display:none}
+    .row{grid-template-columns:32px 46px 1fr;row-gap:12px;padding:12px 0}
+    .spine{grid-row:1 / span 2}
+    .num{grid-column:2;grid-row:1}
+    .name{grid-column:3;grid-row:1;padding-right:0}
+    .fields{display:flex;grid-column:2 / span 2;grid-row:2;gap:20px;align-items:flex-end;flex-wrap:wrap}
+    .days{align-items:flex-start}
+    .slip{justify-content:flex-start;flex:1}
+    .flabel{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-45);margin-bottom:4px}
+    .totals{display:flex;flex-direction:column;gap:6px}
+    .totals .t-a,.totals .t-b{grid-column:auto;text-align:left;padding:0}
+    .notes{grid-template-columns:1fr}
+    .ctl.wide{grid-column:auto}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  @media print{
+    @page{margin:13mm}
+    body{background:#fff;font-size:10.5px}
+    .wrap{max-width:none;padding:0}
+    .actions,.clear,.undo,details.hol summary::after,.chip{display:none!important}
+    details.hol{border:0}
+    details.hol summary{padding:10px 0 4px}
+    .hol-body{padding:0}
+    textarea{border:1px solid #ccc;min-height:auto}
+    .controls{border-color:#999;grid-template-columns:repeat(3,1fr)}
+    .ctl{padding:7px 10px}
+    .ctl input,.ctl select,.days input,.date input{border-bottom-color:#ccc!important;color:#000}
+    input[type=date]::-webkit-calendar-picker-indicator{display:none}
+    input[type=date]{width:auto}
+    .row{min-height:0;padding:3px 0;break-inside:avoid}
+    .row.anchored{background:#fbf4dc!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .slab{background:#fff!important;color:#000!important;border:1.5px solid #000;padding:15px 18px;break-inside:avoid}
+    .slab .lab,.slab .sub{color:#444!important}
+    .badge{border-color:#666!important;color:#000!important}
+    .dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .ledger{margin-top:18px}
+    .notes{margin-top:22px;break-inside:avoid}
+    .stepnotes{display:block!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Procurement action lead time</p>
+  <h1>PALT Calculator</h1>
+  <p class="subline"><b id="mastName">—</b> &middot; <span id="mastGroup"></span><span class="chip" id="fallbackChip" hidden>Built-in data</span></p>
+  <div class="rule"></div>
+
+  <div class="controls">
+    <div class="ctl wide">
+      <label for="method">Procurement method</label>
+      <select id="method"></select>
+    </div>
+    <div class="ctl">
+      <label for="proposals">Proposals received</label>
+      <input id="proposals" type="number" min="0" value="3">
+    </div>
+    <div class="ctl">
+      <label for="start">Start date</label>
+      <input id="start" type="date" value="2026-04-08">
+    </div>
+    <div class="ctl">
+      <label for="weekend">Working week</label>
+      <select id="weekend">
+        <option value="sat-sun">Mon &ndash; Fri</option>
+        <option value="sat">Sun &ndash; Fri (Sat off)</option>
+        <option value="fri-sat">Sun &ndash; Thu (Fri, Sat off)</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label for="ref">Reference / package no.</label>
+      <input id="ref" type="text" placeholder="&mdash;">
+    </div>
+  </div>
+
+  <details class="hol">
+    <summary><span>Public holidays &amp; other non-working days <span id="holcount"></span></span></summary>
+    <div class="hol-body">
+      <textarea id="holidays" placeholder="2026-05-01&#10;2026-07-06"></textarea>
+      <p class="hint">One date per line, <b>YYYY-MM-DD</b>. Each holiday adds a calendar day without adding a business day, so it pushes the signature date out. Omitting them makes every forecast optimistic.</p>
+    </div>
+  </details>
+
+  <div class="undo" id="undoBar">
+    <span id="undoMsg"></span>
+    <button type="button" id="undoBtn">Undo</button>
+  </div>
+
+  <div class="ledger">
+    <div class="head">
+      <div></div>
+      <div>Step</div>
+      <div>Procurement milestone</div>
+      <div class="r">Bus. days</div>
+      <div>Date</div>
+      <div class="r">vs. ideal</div>
+    </div>
+    <div id="rows"></div>
+    <div class="totals">
+      <div class="t-a">Total</div>
+      <div class="t-b">
+        <b id="totBiz">86</b> business days<span id="totBizIdeal"></span>
+        <span class="sep">/</span>
+        <b id="totCal">120</b> calendar days
+        <span class="sep">/</span>
+        <b id="totWeeks">17w 1d</b>
+      </div>
+    </div>
+  </div>
+
+  <div class="slab">
+    <div>
+      <div class="lab" id="slabLab">Projected contract signature</div>
+      <div class="big" id="finalDate">&mdash;</div>
+      <div class="sub" id="finalSub"></div>
+    </div>
+    <div class="badge on" id="slipBadge">On ideal schedule</div>
+  </div>
+
+  <div class="actions">
+    <button class="act primary" id="printBtn">Print or save as PDF</button>
+    <button class="act" id="resetBtn">Reset to ideal</button>
+    <button class="act" id="linkBtn">Copy link to this method</button>
+  </div>
+
+  <div class="notes">
+    <div>
+      <h2>PALT computation</h2>
+      <p>PALT is the difference between the <span class="term">ideal</span> duration and the <span class="term">actual</span> duration of a procurement activity.</p>
+      <p><span class="term">Ideal</span> &mdash; the time required for a typical procurement type and method, as defined by MCC. These are the defaults in the Bus. days column.</p>
+      <p><span class="term">Planned</span> &mdash; estimated times for each implementation activity specific to the procurement, taken from the PIP. Enter these over the ideal defaults.</p>
+      <p><span class="term">Actual</span> &mdash; elapsed time actually taken to complete the task, per the PIP. Enter a date to record it.</p>
+      <p class="flag">Durations are entered in <b>business days</b>. Dates and elapsed totals are <b>calendar days</b>. The source worksheets label the calendar-day total &ldquo;Business Days&rdquo;; both figures are shown separately above.</p>
+    </div>
+    <div>
+      <h2>Reading the sheet</h2>
+      <p>Each date is the preceding date plus the business days shown. Change a duration and everything below it moves.</p>
+      <p>Enter a real <span class="term">Date</span> on any step to anchor it. The step highlights, its duration becomes the business days actually taken, and every step below recalculates from the anchor.</p>
+      <p><span class="term">vs. ideal</span> is business days ahead of or behind the ideal baseline run from the same start date. Use &times; to release an anchor.</p>
+      <h2 style="margin-top:20px">Business to calendar days</h2>
+      <p class="conv"><b>5</b> business days = <b>7</b> calendar days &middot; 1 week</p>
+      <p class="conv"><b>10</b> business days = <b>14</b> calendar days &middot; 2 weeks</p>
+      <p class="conv"><b>20</b> business days = <b>28</b> calendar days &middot; 4 weeks, not a month</p>
+      <p class="conv"><b>21.7</b> business days &asymp; one average month</p>
+      <p style="margin-top:9px">Exact only for multiples of five starting on a workday. Public holidays lengthen the calendar span without changing the business-day count.</p>
+    </div>
+  </div>
+
+  <ul class="stepnotes" id="stepNotes"></ul>
+</div>
+
+<script type="application/json" id="palt-fallback">{
+  "schemaVersion": 1,
+  "source": "MCC PALT worksheets, start date 8 Apr 2026",
+  "revised": "2026-07-08",
+  "_groups": "Group labels drive the selector only. Adjust to match MCC PG terminology.",
+  "_stepFields": {
+    "n": "Step number as printed on the worksheet. Used to match entries when switching method.",
+    "label": "Milestone name.",
+    "ideal": "Ideal duration, counted from the preceding step's date.",
+    "unit": "Optional. 'business' (default) or 'calendar'.",
+    "note": "Optional. Shown on hover and in the printed sheet."
+  },
+
+  "defaults": {
+    "startDate": "2026-04-08",
+    "weekend": "sat-sun",
+    "palt": "qcbs-fbs-lcs"
+  },
+
+  "palts": [
+    {
+      "id": "qcbs-fbs-lcs",
+      "name": "QCBS | FBS | LCS",
+      "group": "Consulting services",
+      "proposals": 3,
+      "steps": [
+        { "n": "0",  "label": "Reception of approved procurement package from AE", "ideal": 0 },
+        { "n": "1a", "label": "Preparation of BD", "ideal": 4 },
+        { "n": "1b", "label": "Preparation, transmittal (by PA) and approval of SPN (by AE)", "ideal": 2 },
+        { "n": "2",  "label": "Launch date / first date of advertisement of BD", "ideal": 1 },
+        { "n": "3",  "label": "Offer submission deadline", "ideal": 30 },
+        { "n": "4",  "label": "Evaluation of technical offers (ends)", "ideal": 10 },
+        { "n": "5",  "label": "TER finalized and transmitted to AE / MCC", "ideal": 3 },
+        { "n": "6",  "label": "TER approved by AE / MCC", "ideal": 5 },
+        { "n": "7",  "label": "NOTER + allowed time for bid challenge", "ideal": 6 },
+        { "n": "8",  "label": "Opening of financial offers", "ideal": 1 },
+        { "n": "9",  "label": "Evaluation of financial offers (ends)", "ideal": 2 },
+        { "n": "10", "label": "CRER finalized and submitted", "ideal": 3 },
+        { "n": "11", "label": "CRER approved by AE", "ideal": 5 },
+        { "n": "12", "label": "NOITA / NOCER / negotiations", "ideal": 11 },
+        { "n": "13", "label": "Contract signed", "ideal": 3 }
+      ]
+    },
+    {
+      "id": "qpbs",
+      "name": "QPBS",
+      "group": "Consulting services",
+      "proposals": 3,
+      "steps": [
+        { "n": "0",  "label": "Reception of approved procurement package from AE", "ideal": 0 },
+        { "n": "1a", "label": "Preparation of BD", "ideal": 4 },
+        { "n": "1b", "label": "Preparation, transmittal (by PA) and approval of SPN (by AE)", "ideal": 2 },
+        { "n": "2",  "label": "Launch date / first date of advertisement of BD", "ideal": 1 },
+        { "n": "3",  "label": "Offer submission deadline", "ideal": 30 },
+        { "n": "4",  "label": "Evaluation of technical offers (ends)", "ideal": 10 },
+        { "n": "5",  "label": "TER finalized and transmitted to AE / MCC", "ideal": 3 },
+        { "n": "6",  "label": "TER approved by AE / MCC", "ideal": 5 },
+        { "n": "7",  "label": "NOTER + allowed time for bid challenge", "ideal": 6 },
+        { "n": "8",  "label": "Opening of financial offers", "ideal": 1 },
+        { "n": "9",  "label": "Evaluation of financial offers (ends)", "ideal": 2 },
+        { "n": "10", "label": "CRER finalized and submitted", "ideal": 3 },
+        { "n": "11", "label": "CRER approved by AE", "ideal": 5 },
+        { "n": "12", "label": "NOITA / NOCER / negotiations / contract finalization discussions", "ideal": 17,
+                     "note": "Includes submission of the Performance Security if required." },
+        { "n": "13", "label": "Contract signed", "ideal": 2 }
+      ]
+    },
+    {
+      "id": "qbs-cqs-ics",
+      "name": "QBS | CQS | ICS",
+      "group": "Consulting services",
+      "proposals": 3,
+      "steps": [
+        { "n": "0",  "label": "Reception of approved procurement package from AE", "ideal": 0 },
+        { "n": "1a", "label": "Preparation of BD", "ideal": 4 },
+        { "n": "1b", "label": "Preparation, transmittal (by PA) and approval of SPN (by AE)", "ideal": 2 },
+        { "n": "2",  "label": "Launch date / first date of advertisement of BD", "ideal": 1 },
+        { "n": "3",  "label": "Offer submission deadline", "ideal": 30 },
+        { "n": "4",  "label": "Evaluation of technical offers (ends)", "ideal": 10 },
+        { "n": "5",  "label": "TER finalized and transmitted to AE / MCC", "ideal": 3 },
+        { "n": "6",  "label": "TER approved by AE / MCC", "ideal": 5 },
+        { "n": "7",  "label": "NOTER + allowed time for bid challenge", "ideal": 6 },
+        { "n": "8",  "label": "Opening of financial offers", "ideal": 1 },
+        { "n": "9",  "label": "NOITA / NOCER / negotiations", "ideal": 11 },
+        { "n": "10", "label": "Contract signed", "ideal": 3 }
+      ]
+    },
+    {
+      "id": "competitive-limited-bidding",
+      "name": "Competitive bidding / limited bidding",
+      "group": "Goods, works and non-consulting services",
+      "proposals": 3,
+      "steps": [
+        { "n": "0",  "label": "Reception of procurement package from AE", "ideal": 0 },
+        { "n": "1a", "label": "Preparation of BD", "ideal": 4 },
+        { "n": "1b", "label": "Preparation, transmittal (by PA) and approval of SPN (by AE)", "ideal": 2 },
+        { "n": "2",  "label": "Launch date / first date of advertisement of BD", "ideal": 1 },
+        { "n": "3",  "label": "Offer submission deadline", "ideal": 30 },
+        { "n": "4",  "label": "Evaluation of offers (ends)", "ideal": 10 },
+        { "n": "5",  "label": "Evaluation report finalized and transmitted to AE / MCC", "ideal": 3 },
+        { "n": "6",  "label": "Evaluation report approved by AE / MCC", "ideal": 5 },
+        { "n": "7",  "label": "NOTER issued", "ideal": 1 },
+        { "n": "8",  "label": "Allowed time for bid challenge", "ideal": 5 },
+        { "n": "9",  "label": "Contract finalization discussions", "ideal": 16 },
+        { "n": "10", "label": "Contract signed", "ideal": 2 }
+      ]
+    },
+    {
+      "id": "shopping",
+      "name": "Shopping",
+      "group": "Goods, works and non-consulting services",
+      "proposals": 3,
+      "steps": [
+        { "n": "0", "label": "Reception of approved procurement package from AE", "ideal": 0 },
+        { "n": "1", "label": "Preparation of BD (RFQ)", "ideal": 2 },
+        { "n": "2", "label": "Invitation of offerors", "ideal": 1 },
+        { "n": "3", "label": "Offer submission deadline", "ideal": 5 },
+        { "n": "4", "label": "Evaluation of quotations (ends)", "ideal": 4 },
+        { "n": "5", "label": "Quotation Evaluation Report (QER) submitted", "ideal": 1,
+                    "note": "Printed as 'QRR' on the source worksheet; step 6 confirms QER." },
+        { "n": "6", "label": "QER approved by AE", "ideal": 5 },
+        { "n": "7", "label": "Unsuccessful offerors notified", "ideal": 1 },
+        { "n": "8", "label": "Allowed time for bid challenge", "ideal": 5 },
+        { "n": "9", "label": "Contract signed", "ideal": 1 }
+      ]
+    },
+    {
+      "id": "direct-contracting",
+      "name": "Direct contracting",
+      "group": "Non-competitive",
+      "proposals": 1,
+      "steps": [
+        { "n": "0",  "label": "Reception of procurement package from AE", "ideal": 0 },
+        { "n": "1a", "label": "Preparation of BD", "ideal": 2 },
+        { "n": "1b", "label": "Preparation, transmittal (by PA) and approval of SPN (by AE)", "ideal": 5 },
+        { "n": "2",  "label": "Launch date / first date of advertisement of BD", "ideal": 1 },
+        { "n": "3",  "label": "Offer submission deadline", "ideal": 10 },
+        { "n": "4",  "label": "Evaluation of offers (ends)", "ideal": 2 },
+        { "n": "5",  "label": "Evaluation report finalized and transmitted to AE / MCC", "ideal": 1 },
+        { "n": "6",  "label": "Evaluation report approved by AE / MCC", "ideal": 5 },
+        { "n": "7",  "label": "Allowed time for bid challenge", "ideal": 0,
+                     "note": "Ideal is 0 days on the source worksheet." },
+        { "n": "8",  "label": "Contract finalization discussions", "ideal": 2 },
+        { "n": "9",  "label": "Contract signed", "ideal": 2 }
+      ]
+    }
+  ]
+}</script>
+<script>
+(function(){
+  "use strict";
+
+  var MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  var DATA = null, PALT = null, snapshot = null;
+  var state = { start:'2026-04-08', weekend:'sat-sun', holidays:{}, rows:[] };
+
+  /* ---------- date helpers (local, no timezone drift) ---------- */
+  function parse(iso){
+    if(!iso) return null;
+    var p = String(iso).split('-');
+    if(p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    return isNaN(d) ? null : d;
+  }
+  function iso(d){
+    var m = String(d.getMonth()+1), day = String(d.getDate());
+    return d.getFullYear()+'-'+(m.length<2?'0':'')+m+'-'+(day.length<2?'0':'')+day;
+  }
+  function isWeekend(d){
+    var w = d.getDay();
+    if(state.weekend === 'sat-sun') return w===0 || w===6;
+    if(state.weekend === 'sat')     return w===6;
+    return w===5 || w===6;
+  }
+  function isWorkday(d){ return !isWeekend(d) && !state.holidays[iso(d)]; }
+
+  function addBiz(from, n){
+    var d = new Date(from.getTime()), i = 0, g = 0;
+    while(i < n && g < 20000){ d.setDate(d.getDate()+1); if(isWorkday(d)) i++; g++; }
+    return d;
+  }
+  function addCal(from, n){
+    var d = new Date(from.getTime());
+    d.setDate(d.getDate() + n);
+    return d;
+  }
+  function add(from, n, unit){ return unit === 'calendar' ? addCal(from, n) : addBiz(from, n); }
+
+  /* signed count of workdays in (a, b] */
+  function bizBetween(a, b){
+    if(a.getTime() === b.getTime()) return 0;
+    var back = b < a, lo = back ? b : a, hi = back ? a : b;
+    var d = new Date(lo.getTime()), c = 0, g = 0;
+    while(d < hi && g < 20000){ d.setDate(d.getDate()+1); if(isWorkday(d)) c++; g++; }
+    return back ? -c : c;
+  }
+  function calDays(a, b){ return Math.round((b - a) / 86400000); }
+  function between(a, b, unit){ return unit === 'calendar' ? calDays(a,b) : bizBetween(a,b); }
+
+  function fmtLong(d){ return DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear(); }
+  function plural(n, w){ return n+' '+w+(Math.abs(n)===1 ? '' : 's'); }
+  function weeksAndDays(cal){
+    var w = Math.floor(Math.abs(cal)/7), d = Math.abs(cal)%7;
+    return (cal<0?'-':'') + w + 'w' + (d ? ' '+d+'d' : '');
+  }
+  function months(cal){ return (cal/30.4368).toFixed(1); }
+
+  /* ---------- computation ---------- */
+  function compute(){
+    var steps = PALT.steps;
+    var start = parse(state.start) || parse(DATA.defaults.startDate);
+
+    var idealDates = [start], d = start, i;
+    for(i=1;i<steps.length;i++){ d = add(d, steps[i].ideal, steps[i].unit); idealDates.push(d); }
+
+    var dates = [start], eff = [0], prev = start;
+    for(i=1;i<steps.length;i++){
+      var r = state.rows[i], unit = steps[i].unit, cur, dur;
+      if(r.anchor){
+        cur = parse(r.anchor) || add(prev, r.days, unit);
+        dur = between(prev, cur, unit);
+      } else {
+        dur = isFinite(r.days) ? r.days : 0;
+        cur = add(prev, dur, unit);
+      }
+      dates.push(cur); eff.push(dur); prev = cur;
+    }
+    return { start:start, idealDates:idealDates, dates:dates, eff:eff };
+  }
+
+  /* ---------- build ---------- */
+  var rowsEl = document.getElementById('rows');
+
+  function freshRows(){
+    return PALT.steps.map(function(s){ return { days:s.ideal, anchor:null }; });
+  }
+
+  function build(){
+    rowsEl.innerHTML = '';
+    PALT.steps.forEach(function(s, i){
+      var row = document.createElement('div');
+      row.className = 'row' + (i === PALT.steps.length-1 ? ' final' : '');
+      var unitTag = s.unit === 'calendar' ? '<span class="unit">cal</span>' : '';
+      var dag = s.note ? '<span class="dag" title="'+String(s.note).replace(/"/g,'&quot;')+'">&dagger;</span>' : '';
+      row.innerHTML =
+        '<div class="spine"><span class="dot"></span></div>' +
+        '<div class="num">'+s.n+'</div>' +
+        '<div class="name">'+s.label+dag+'<span class="warn" hidden></span></div>' +
+        '<div class="fields">' +
+          '<div class="days"><span class="flabel">Bus. days</span>' +
+            '<span class="in">'+unitTag+
+              '<input type="number" min="-999" step="1" '+(i===0?'disabled':'')+' value="'+s.ideal+'" aria-label="Duration for step '+s.n+'">' +
+            '</span>' +
+            '<span class="calspan"></span>' +
+          '</div>' +
+          '<div class="date"><span class="flabel">Date</span>' +
+            '<input type="date" aria-label="Date for step '+s.n+'">' +
+            '<span class="dow"></span>' +
+          '</div>' +
+          '<div class="slip"><span class="flabel">vs. ideal</span><span class="v"></span>' +
+            '<button class="clear" type="button" title="Reset this step" aria-label="Reset step '+s.n+'">&times;</button>' +
+          '</div>' +
+        '</div>';
+      rowsEl.appendChild(row);
+
+      if(i > 0){
+        row.querySelector('.days input').addEventListener('input', function(){
+          var v = parseInt(this.value, 10);
+          state.rows[i].days = isNaN(v) ? 0 : v;
+          state.rows[i].anchor = null;
+          render();
+        });
+      }
+      row.querySelector('.date input').addEventListener('change', function(){
+        if(i === 0){ state.start = this.value || state.start; document.getElementById('start').value = state.start; }
+        else { state.rows[i].anchor = this.value || null; }
+        render();
+      });
+      row.querySelector('.clear').addEventListener('click', function(){
+        if(i === 0){ state.start = DATA.defaults.startDate; document.getElementById('start').value = state.start; }
+        else { state.rows[i] = { days: PALT.steps[i].ideal, anchor:null }; }
+        render();
+      });
+    });
+  }
+
+  /* ---------- render ---------- */
+  function render(){
+    var c = compute(), steps = PALT.steps, nodes = rowsEl.children, i;
+    var notesOut = [];
+
+    for(i=0;i<steps.length;i++){
+      var row = nodes[i], s = steps[i], r = state.rows[i];
+      var date = c.dates[i], dur = c.eff[i];
+
+      var anchored = i > 0 && !!r.anchor;
+      var changed  = i > 0 && !anchored && r.days !== s.ideal;
+      row.classList.toggle('anchored', anchored);
+      row.classList.toggle('dirty', anchored || changed || (i===0 && state.start !== DATA.defaults.startDate));
+
+      var dIn = row.querySelector('.days input');
+      if(document.activeElement !== dIn) dIn.value = dur;
+      row.querySelector('.days').classList.toggle('changed', i>0 && dur !== s.ideal);
+
+      var calspan = row.querySelector('.calspan');
+      if(i === 0){ calspan.textContent = ''; }
+      else {
+        var span = calDays(c.dates[i-1], date);
+        var txt = span + ' cal';
+        if(dur !== s.ideal) txt += '  \u00b7 ideal ' + s.ideal;
+        calspan.textContent = txt;
+      }
+
+      var tIn = row.querySelector('.date input');
+      if(document.activeElement !== tIn) tIn.value = iso(date);
+
+      var dow = row.querySelector('.dow');
+      dow.innerHTML = isWorkday(date) ? DOW[date.getDay()].slice(0,3)
+                                      : '<em>'+DOW[date.getDay()].slice(0,3)+' \u00b7 non-working</em>';
+
+      var warn = row.querySelector('.warn');
+      if(i > 0 && dur < 0){ warn.hidden = false; warn.textContent = 'Date falls before the previous step'; }
+      else { warn.hidden = true; }
+
+      var v = row.querySelector('.slip .v');
+      if(i === 0){ v.textContent = ''; v.className = 'v'; }
+      else {
+        var slip = bizBetween(c.idealDates[i], date);
+        v.textContent = slip === 0 ? '\u2014' : (slip > 0 ? '+'+slip : String(slip));
+        v.className = 'v ' + (slip > 0 ? 'late' : slip < 0 ? 'early' : '');
+        v.title = slip === 0 ? 'On the ideal date'
+                : slip > 0 ? slip+' business days behind ideal'
+                : Math.abs(slip)+' business days ahead of ideal';
+      }
+
+      if(s.note) notesOut.push('<li><b>Step '+s.n+'</b> &mdash; '+s.note+'</li>');
+    }
+
+    /* totals */
+    var totBiz = 0, calSteps = 0;
+    for(i=1;i<steps.length;i++){
+      if(steps[i].unit === 'calendar') calSteps += c.eff[i];
+      else totBiz += c.eff[i];
+    }
+    var idealBiz = steps.reduce(function(a,s){ return a + (s.unit==='calendar' ? 0 : s.ideal); }, 0);
+    var last = c.dates[steps.length-1];
+    var cal = calDays(c.start, last);
+
+    document.getElementById('totBiz').textContent = totBiz + (calSteps ? ' + '+calSteps+' cal' : '');
+    document.getElementById('totBizIdeal').textContent = (totBiz === idealBiz) ? '' : ' (ideal '+idealBiz+')';
+    document.getElementById('totCal').textContent = cal;
+    document.getElementById('totWeeks').textContent = weeksAndDays(cal);
+
+    document.getElementById('finalDate').textContent = fmtLong(last);
+    document.getElementById('slabLab').textContent = steps[steps.length-1].label;
+    document.getElementById('finalSub').innerHTML =
+      plural(totBiz,'business day') + ' worked &middot; ' + plural(cal,'calendar day') + ' elapsed<br>' +
+      weeksAndDays(cal) + ' &middot; about ' + months(cal) + ' months from ' + fmtLong(c.start);
+
+    var slipTotal = bizBetween(c.idealDates[steps.length-1], last);
+    var badge = document.getElementById('slipBadge');
+    if(slipTotal === 0){ badge.className = 'badge on'; badge.textContent = 'On ideal schedule'; }
+    else if(slipTotal > 0){ badge.className = 'badge late'; badge.textContent = plural(slipTotal,'business day')+' behind ideal'; }
+    else { badge.className = 'badge early'; badge.textContent = plural(Math.abs(slipTotal),'business day')+' ahead of ideal'; }
+
+    var n = Object.keys(state.holidays).length;
+    document.getElementById('holcount').textContent = n ? '\u00b7 '+n+' entered' : '';
+
+    var sn = document.getElementById('stepNotes');
+    sn.innerHTML = notesOut.join('');
+    sn.classList.toggle('on', notesOut.length > 0);
+  }
+
+  /* ---------- method switching ---------- */
+  function isDirty(){
+    if(state.start !== DATA.defaults.startDate) return true;
+    return state.rows.some(function(r, i){
+      return r.anchor || (i > 0 && r.days !== PALT.steps[i].ideal);
+    });
+  }
+
+  function loadPalt(id, keepSnapshot){
+    var found = DATA.palts.filter(function(p){ return p.id === id; })[0];
+    if(!found) found = DATA.palts[0];
+
+    if(!keepSnapshot && PALT && isDirty()){
+      snapshot = { id: PALT.id, rows: JSON.parse(JSON.stringify(state.rows)), start: state.start,
+                   proposals: document.getElementById('proposals').value };
+      showUndo('Switched to ' + found.name + '. Your ' + PALT.name + ' entries were cleared.');
+    } else if(!keepSnapshot){
+      hideUndo();
+    }
+
+    PALT = found;
+    state.rows = freshRows();
+    document.getElementById('method').value = PALT.id;
+    document.getElementById('proposals').value = PALT.proposals;
+    document.getElementById('mastName').textContent = PALT.name;
+    document.getElementById('mastGroup').textContent = PALT.group || '';
+    try{
+      var u = new URL(window.location.href);
+      u.searchParams.set('palt', PALT.id);
+      window.history.replaceState({}, '', u);
+    }catch(e){}
+    build();
+    render();
+  }
+
+  function showUndo(msg){
+    document.getElementById('undoMsg').textContent = msg;
+    document.getElementById('undoBar').classList.add('on');
+  }
+  function hideUndo(){
+    document.getElementById('undoBar').classList.remove('on');
+    snapshot = null;
+  }
+
+  /* ---------- init ---------- */
+  function init(data, fallback){
+    DATA = data;
+    if(fallback) document.getElementById('fallbackChip').hidden = false;
+
+    state.start = DATA.defaults.startDate;
+    state.weekend = DATA.defaults.weekend || 'sat-sun';
+    document.getElementById('start').value = state.start;
+    document.getElementById('weekend').value = state.weekend;
+
+    var sel = document.getElementById('method'), groups = {};
+    DATA.palts.forEach(function(p){
+      var g = p.group || 'Other';
+      if(!groups[g]){
+        groups[g] = document.createElement('optgroup');
+        groups[g].label = g;
+        sel.appendChild(groups[g]);
+      }
+      var o = document.createElement('option');
+      o.value = p.id; o.textContent = p.name;
+      groups[g].appendChild(o);
+    });
+
+    var want = DATA.defaults.palt;
+    try{ want = new URL(window.location.href).searchParams.get('palt') || want; }catch(e){}
+    loadPalt(want, true);
+
+    sel.addEventListener('change', function(){ loadPalt(this.value); });
+
+    document.getElementById('undoBtn').addEventListener('click', function(){
+      if(!snapshot) return;
+      var s = snapshot;
+      loadPalt(s.id, true);
+      state.rows = s.rows;
+      state.start = s.start;
+      document.getElementById('start').value = s.start;
+      document.getElementById('proposals').value = s.proposals;
+      hideUndo();
+      render();
+    });
+
+    document.getElementById('start').addEventListener('change', function(){
+      state.start = this.value || state.start; render();
+    });
+    document.getElementById('weekend').addEventListener('change', function(){
+      state.weekend = this.value; render();
+    });
+    document.getElementById('holidays').addEventListener('input', function(){
+      var map = {};
+      this.value.split(/[\n,;]+/).forEach(function(t){
+        t = t.trim();
+        if(/^\d{4}-\d{2}-\d{2}$/.test(t) && parse(t)) map[t] = true;
+      });
+      state.holidays = map; render();
+    });
+
+    document.getElementById('printBtn').addEventListener('click', function(){ window.print(); });
+    document.getElementById('resetBtn').addEventListener('click', function(){
+      state.start = DATA.defaults.startDate;
+      state.weekend = DATA.defaults.weekend || 'sat-sun';
+      state.holidays = {};
+      state.rows = freshRows();
+      document.getElementById('start').value = state.start;
+      document.getElementById('weekend').value = state.weekend;
+      document.getElementById('holidays').value = '';
+      document.getElementById('proposals').value = PALT.proposals;
+      hideUndo();
+      render();
+    });
+    document.getElementById('linkBtn').addEventListener('click', function(){
+      var btn = this, txt = window.location.href;
+      var done = function(){ btn.textContent = 'Link copied'; setTimeout(function(){ btn.textContent = 'Copy link to this method'; }, 1800); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done, function(){ btn.textContent = 'Copy failed'; });
+      } else { btn.textContent = 'Copy failed'; }
+    });
+  }
+
+  function useFallback(){
+    try{ init(JSON.parse(document.getElementById('palt-fallback').textContent), true); }
+    catch(e){ document.getElementById('finalDate').textContent = 'Could not load procurement data.'; }
+  }
+
+  if(window.fetch && location.protocol.indexOf('http') === 0){
+    fetch('palts.json', {cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(d){ init(d, false); })
+      .catch(useFallback);
+  } else {
+    useFallback();
+  }
+})();
+</script>
+</body>
+</html>
